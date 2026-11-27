@@ -1,0 +1,2 @@
+# Opcional: solo para 'python consultar.py --grafica'
+matplotlib

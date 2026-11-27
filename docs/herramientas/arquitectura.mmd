@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph P["1 · Percepción (Aula A)"]
+    direction LR
+    S["Sensores<br/>DHT11 · LDR · MQ-135 · HC-SR04"] --> N["NodeMCU ESP8266<br/>firmware AirUTS"] --> L["Semáforo local<br/>LED verde/rojo + buzzer"]
+  end
+  subgraph R["2 · Red y nube"]
+    direction LR
+    AIO["Adafruit IO<br/>feeds + dashboard móvil<br/>(MQTT 1883 · QoS 0/1 · LWT)"]
+    B["Aula B simulada<br/>simulador_aula_b.py"]
+  end
+  subgraph D["3 · Almacenamiento y análisis (PC local)"]
+    direction LR
+    I["ingesta.py<br/>API REST cada 30 s"] --> DB[("SQLite<br/>datos_iot.db")] --> A["alertas_dinamicas.py<br/>promedio ± 2σ → alertas.log"]
+  end
+  subgraph V["4 · Aplicación"]
+    G["Grafana · dashboard final"]
+  end
+  N -- "telemetría" --> AIO
+  AIO -- "comandos led-rojo / buzzer" --> N
+  B -- "temperatura-b" --> AIO
+  AIO --> I
+  DB --> G

@@ -1,0 +1,1307 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_SQLITE_IOT",
+      "label": "SQLite IoT",
+      "type": "datasource",
+      "pluginId": "frser-sqlite-datasource",
+      "pluginName": "SQLite"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "datasource",
+      "id": "frser-sqlite-datasource",
+      "name": "SQLite"
+    },
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "13.3.1"
+    }
+  ],
+  "uid": "airuts-final",
+  "title": "AirUTS – Monitoreo ambiental de aulas (Proyecto final)",
+  "description": "NodeMCU ESP8266 (DHT11, LDR, MQ-2, HC-SR04) + Aula B simulada → Adafruit IO → Python → SQLite → Grafana. Umbral dinámico = promedio ± 2σ.",
+  "tags": [
+    "iot",
+    "uts",
+    "tsi519",
+    "airuts"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "schemaVersion": 39,
+  "templating": {
+    "list": [
+      {
+        "name": "variable",
+        "label": "Variable",
+        "type": "custom",
+        "query": "temperatura-a,temperatura-b,humedad-a,luminosidad",
+        "current": {
+          "text": "Temperatura Aula A",
+          "value": "temperatura-a"
+        },
+        "options": [
+          {
+            "text": "Temperatura Aula A",
+            "value": "temperatura-a",
+            "selected": true
+          },
+          {
+            "text": "Temperatura Aula B",
+            "value": "temperatura-b",
+            "selected": false
+          },
+          {
+            "text": "Humedad Aula A",
+            "value": "humedad-a",
+            "selected": false
+          },
+          {
+            "text": "Luminosidad Aula A",
+            "value": "luminosidad",
+            "selected": false
+          }
+        ],
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Estado · Temperatura Aula A",
+      "description": "z = (valor actual − promedio histórico) / desviación estándar. Verde: |z| < 1σ (normal). Amarillo: 1σ–2σ (atención). Rojo: > 2σ, fuera del umbral dinámico (alerta).",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 7
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'temperatura-a' ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'temperatura-a' ORDER BY ts DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": -4,
+          "max": 4,
+          "decimals": 1,
+          "unit": "none",
+          "displayName": "desviaciones (σ)",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -2
+              },
+              {
+                "color": "green",
+                "value": -1
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "gauge",
+      "title": "Estado · Temperatura Aula B",
+      "description": "z = (valor actual − promedio histórico) / desviación estándar. Verde: |z| < 1σ (normal). Amarillo: 1σ–2σ (atención). Rojo: > 2σ, fuera del umbral dinámico (alerta).",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 7
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'temperatura-b' ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'temperatura-b' ORDER BY ts DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": -4,
+          "max": 4,
+          "decimals": 1,
+          "unit": "none",
+          "displayName": "desviaciones (σ)",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -2
+              },
+              {
+                "color": "green",
+                "value": -1
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "gauge",
+      "title": "Estado · Humedad Aula A",
+      "description": "z = (valor actual − promedio histórico) / desviación estándar. Verde: |z| < 1σ (normal). Amarillo: 1σ–2σ (atención). Rojo: > 2σ, fuera del umbral dinámico (alerta).",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 7
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'humedad-a' ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'humedad-a' ORDER BY ts DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": -4,
+          "max": 4,
+          "decimals": 1,
+          "unit": "none",
+          "displayName": "desviaciones (σ)",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -2
+              },
+              {
+                "color": "green",
+                "value": -1
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "gauge",
+      "title": "Estado · Luminosidad Aula A",
+      "description": "z = (valor actual − promedio histórico) / desviación estándar. Verde: |z| < 1σ (normal). Amarillo: 1σ–2σ (atención). Rojo: > 2σ, fuera del umbral dinámico (alerta).",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 7
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'luminosidad' ORDER BY ts DESC LIMIT 1",
+          "rawQueryText": "SELECT z AS \"z\" FROM umbrales_dinamicos WHERE feed = 'luminosidad' ORDER BY ts DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "min": -4,
+          "max": 4,
+          "decimals": 1,
+          "unit": "none",
+          "displayName": "desviaciones (σ)",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -2
+              },
+              {
+                "color": "green",
+                "value": -1
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "showThresholdMarkers": true,
+        "showThresholdLabels": false,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Calidad del aire (MQ-2)",
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'aire-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "rawQueryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'aire-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "BUENA",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "CONTAMINADO",
+                  "color": "red"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Ocupación del aula (HC-SR04)",
+      "gridPos": {
+        "x": 6,
+        "y": 7,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'ocupacion-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "rawQueryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'ocupacion-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "LIBRE",
+                  "color": "blue"
+                },
+                "1": {
+                  "text": "OCUPADA",
+                  "color": "purple"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Temperatura actual · Aula A",
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'temperatura-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "rawQueryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'temperatura-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 28
+              },
+              {
+                "color": "red",
+                "value": 32
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Humedad actual · Aula A",
+      "gridPos": {
+        "x": 18,
+        "y": 7,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'humedad-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "rawQueryText": "SELECT valor AS \"valor\" FROM lecturas WHERE feed = 'humedad-a' ORDER BY fecha_utc DESC LIMIT 1",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 30
+              },
+              {
+                "color": "yellow",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Tendencia de temperatura y luminosidad · Aula A (últimas 24 h)",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Temperatura Aula A (°C)\" FROM lecturas WHERE feed = 'temperatura-a' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Temperatura Aula A (°C)\" FROM lecturas WHERE feed = 'temperatura-a' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Luminosidad Aula A (lux)\" FROM lecturas WHERE feed = 'luminosidad' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Luminosidad Aula A (lux)\" FROM lecturas WHERE feed = 'luminosidad' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "insertNulls": 3600000,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Temperatura Aula A (°C)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "celsius"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Luminosidad Aula A (lux)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "lux"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "min",
+            "max",
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Comparativa de temperatura · Aula A vs Aula B",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 24,
+        "h": 9
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Aula A (real, DHT11)\" FROM lecturas WHERE feed = 'temperatura-a' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Aula A (real, DHT11)\" FROM lecturas WHERE feed = 'temperatura-a' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Aula B (simulada)\" FROM lecturas WHERE feed = 'temperatura-b' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Aula B (simulada)\" FROM lecturas WHERE feed = 'temperatura-b' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "insertNulls": 3600000,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aula A (real, DHT11)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aula B (simulada)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "min",
+            "max",
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Humedad relativa · Aula A (franja de confort 30–70 %)",
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Humedad Aula A (%)\" FROM lecturas WHERE feed = 'humedad-a' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Humedad Aula A (%)\" FROM lecturas WHERE feed = 'humedad-a' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "insertNulls": 3600000,
+            "spanNulls": false,
+            "showPoints": "never",
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "rgba(115,191,105,0.15)",
+                "value": 30
+              },
+              {
+                "color": "transparent",
+                "value": 70
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "min",
+            "max",
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "state-timeline",
+      "title": "Calidad del aire y ocupación en el tiempo",
+      "gridPos": {
+        "x": 12,
+        "y": 29,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Aire (MQ-2)\" FROM lecturas WHERE feed = 'aire-a' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Aire (MQ-2)\" FROM lecturas WHERE feed = 'aire-a' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Ocupación (HC-SR04)\" FROM lecturas WHERE feed = 'ocupacion-a' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Ocupación (HC-SR04)\" FROM lecturas WHERE feed = 'ocupacion-a' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Aire (MQ-2)"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Buena",
+                        "color": "green"
+                      },
+                      "1": {
+                        "text": "Contaminado",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ocupación (HC-SR04)"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Libre",
+                        "color": "blue"
+                      },
+                      "1": {
+                        "text": "Ocupada",
+                        "color": "purple"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showValue": "never",
+        "mergeValues": true,
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "type": "table",
+      "title": "Agregaciones diarias · última semana",
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT date(fecha_local) AS \"Día\", CASE feed WHEN 'temperatura-a' THEN 'Temperatura Aula A (°C)' WHEN 'temperatura-b' THEN 'Temperatura Aula B (°C)' WHEN 'humedad-a' THEN 'Humedad Aula A (%)' ELSE 'Luminosidad Aula A (lux)' END AS \"Variable\", ROUND(AVG(valor),1) AS \"Promedio\", ROUND(MAX(valor),1) AS \"Máximo\", ROUND(MIN(valor),1) AS \"Mínimo\", COUNT(*) AS \"Lecturas\" FROM lecturas WHERE date(fecha_local) >= date('now','localtime','-7 days') AND id_adafruit NOT LIKE 'MANUAL-%' AND feed NOT IN ('aire-a','ocupacion-a') GROUP BY 1, 2 ORDER BY 1 DESC, 2",
+          "rawQueryText": "SELECT date(fecha_local) AS \"Día\", CASE feed WHEN 'temperatura-a' THEN 'Temperatura Aula A (°C)' WHEN 'temperatura-b' THEN 'Temperatura Aula B (°C)' WHEN 'humedad-a' THEN 'Humedad Aula A (%)' ELSE 'Luminosidad Aula A (lux)' END AS \"Variable\", ROUND(AVG(valor),1) AS \"Promedio\", ROUND(MAX(valor),1) AS \"Máximo\", ROUND(MIN(valor),1) AS \"Mínimo\", COUNT(*) AS \"Lecturas\" FROM lecturas WHERE date(fecha_local) >= date('now','localtime','-7 days') AND id_adafruit NOT LIKE 'MANUAL-%' AND feed NOT IN ('aire-a','ocupacion-a') GROUP BY 1, 2 ORDER BY 1 DESC, 2",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Alertas dinámicas detectadas (promedio ± 2σ)",
+      "gridPos": {
+        "x": 12,
+        "y": 37,
+        "w": 12,
+        "h": 10
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT fecha_local AS \"Fecha\", CASE feed WHEN 'temperatura-a' THEN 'Temp. Aula A' WHEN 'temperatura-b' THEN 'Temp. Aula B' WHEN 'humedad-a' THEN 'Humedad Aula A' ELSE 'Luz Aula A' END AS \"Variable\", tipo AS \"Tipo\", ROUND(valor,1) AS \"Valor\", ROUND(umbral,1) AS \"Umbral cruzado\", ROUND(promedio,1) AS \"Promedio\", ROUND(desviacion,2) AS \"σ\" FROM alertas ORDER BY ts DESC LIMIT 50",
+          "rawQueryText": "SELECT fecha_local AS \"Fecha\", CASE feed WHEN 'temperatura-a' THEN 'Temp. Aula A' WHEN 'temperatura-b' THEN 'Temp. Aula B' WHEN 'humedad-a' THEN 'Humedad Aula A' ELSE 'Luz Aula A' END AS \"Variable\", tipo AS \"Tipo\", ROUND(valor,1) AS \"Valor\", ROUND(umbral,1) AS \"Umbral cruzado\", ROUND(promedio,1) AS \"Promedio\", ROUND(desviacion,2) AS \"σ\" FROM alertas ORDER BY ts DESC LIMIT 50",
+          "queryType": "table",
+          "timeColumns": []
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tipo"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "BAJA": {
+                        "color": "orange",
+                        "text": "BAJA"
+                      },
+                      "ALTA": {
+                        "color": "red",
+                        "text": "ALTA"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 15,
+      "type": "timeseries",
+      "title": "Umbral dinámico de ${variable:text} (lectura vs banda promedio ± 2σ)",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "frser-sqlite-datasource",
+        "uid": "${DS_SQLITE_IOT}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Lectura\" FROM lecturas WHERE feed = '$variable' ORDER BY time",
+          "rawQueryText": "SELECT CAST(strftime('%s', fecha_utc) AS INTEGER) AS time, valor AS \"Lectura\" FROM lecturas WHERE feed = '$variable' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "frser-sqlite-datasource",
+            "uid": "${DS_SQLITE_IOT}"
+          },
+          "queryText": "SELECT ts AS time, promedio AS \"Promedio histórico\", umbral_sup AS \"Umbral superior (+2σ)\", umbral_inf AS \"Umbral inferior (−2σ)\" FROM umbrales_dinamicos WHERE feed = '$variable' ORDER BY time",
+          "rawQueryText": "SELECT ts AS time, promedio AS \"Promedio histórico\", umbral_sup AS \"Umbral superior (+2σ)\", umbral_inf AS \"Umbral inferior (−2σ)\" FROM umbrales_dinamicos WHERE feed = '$variable' ORDER BY time",
+          "queryType": "time series",
+          "timeColumns": [
+            "time"
+          ]
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "insertNulls": 3600000,
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lectura"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Promedio histórico"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Umbral superior (+2σ)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Umbral inferior (−2σ)"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    10
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "min",
+            "max",
+            "mean",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ]
+}
